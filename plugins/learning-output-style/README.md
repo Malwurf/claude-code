@@ -1,8 +1,8 @@
 # Learning Style Plugin
 
-This plugin combines the unshipped Learning output style with explanatory functionality as a SessionStart hook.
+This plugin combines the Learning output style with explanatory functionality as a SessionStart hook.
 
-**Note:** This plugin differs from the original unshipped Learning output style by also incorporating all functionality from the [explanatory-output-style plugin](https://github.com/anthropics/claude-code/tree/main/plugins/explanatory-output-style), providing both interactive learning and educational insights.
+**Note:** This plugin differs from the original Learning output style by also incorporating all functionality from the [explanatory-output-style plugin](https://github.com/anthropics/claude-code/tree/main/plugins/explanatory-output-style), providing both interactive learning and educational insights.
 
 WARNING: Do not install this plugin unless you are fine with incurring the token cost of this plugin's additional instructions and the interactive nature of learning mode.
 
@@ -75,7 +75,7 @@ Once installed, the plugin activates automatically at the start of every session
 
 ## Migration from Output Styles
 
-This plugin combines the unshipped "Learning" output style with the deprecated "Explanatory" output style. It provides an interactive learning experience where you actively contribute code at meaningful decision points, while also receiving educational insights about implementation choices.
+This plugin combines the "Learning" output style with the deprecated "Explanatory" output style. It provides an interactive learning experience where you actively contribute code at meaningful decision points, while also receiving educational insights about implementation choices.
 
 If you previously used the explanatory-output-style plugin, this learning plugin includes all of that functionality plus interactive learning features.
 
