@@ -155,7 +155,14 @@ def _load_user_patterns(cwd: Optional[str]) -> List[Dict[str, Any]]:
             data = _read_config(candidate)
             if data is None:
                 continue
-            for entry in (data or {}).get("patterns", []):
+            entries = data.get("patterns", [])
+            if not isinstance(entries, list):
+                debug_log(
+                    f"extensibility: skipping {candidate}: 'patterns' must be a list, "
+                    f"got {type(entries).__name__}"
+                )
+                entries = []
+            for entry in entries:
                 rule = _validate_pattern(entry, source=label)
                 if rule:
                     rules.append(rule)
@@ -169,7 +176,8 @@ def _load_user_patterns(cwd: Optional[str]) -> List[Dict[str, Any]]:
 
 
 def _read_config(path: str) -> Optional[Dict[str, Any]]:
-    """Read a YAML or JSON config file. Returns None on missing/malformed."""
+    """Read a YAML or JSON config file. Returns None on missing/malformed, or
+    on content that parses but is not a top-level mapping."""
     try:
         with open(path, encoding="utf-8") as f:
             raw = f.read()
@@ -179,21 +187,30 @@ def _read_config(path: str) -> Optional[Dict[str, Any]]:
         return None
     if path.endswith(".json"):
         try:
-            return json.loads(raw)
+            data = json.loads(raw)
         except ValueError as e:
             debug_log(f"extensibility: skipping {path}: invalid JSON: {e}")
             return None
-    # YAML: import lazily so the hook works without PyYAML (JSON still works).
-    try:
-        import yaml  # type: ignore
-    except ImportError:
-        debug_log(f"extensibility: skipping {path}: PyYAML not installed (use .json)")
+    else:
+        # YAML: import lazily so the hook works without PyYAML (JSON still works).
+        try:
+            import yaml  # type: ignore
+        except ImportError:
+            debug_log(f"extensibility: skipping {path}: PyYAML not installed (use .json)")
+            return None
+        try:
+            data = yaml.safe_load(raw)
+        except yaml.YAMLError as e:  # type: ignore
+            debug_log(f"extensibility: skipping {path}: invalid YAML: {e}")
+            return None
+    # A bare scalar or list is valid YAML/JSON but not a config mapping. Reject
+    # it here so the annotated return type holds and one wrong-shaped file is
+    # skipped like a malformed one, instead of raising into load_for_session()
+    # and dropping every rule from every location.
+    if not isinstance(data, dict):
+        debug_log(f"extensibility: skipping {path}: expected a mapping, got {type(data).__name__}")
         return None
-    try:
-        return yaml.safe_load(raw)
-    except yaml.YAMLError as e:  # type: ignore
-        debug_log(f"extensibility: skipping {path}: invalid YAML: {e}")
-        return None
+    return data
 
 
 def _validate_pattern(entry: Any, source: str) -> Optional[Dict[str, Any]]:
